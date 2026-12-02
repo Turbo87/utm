@@ -234,7 +234,9 @@ def from_latlon(latitude, longitude, force_zone_number=None, force_zone_letter=N
     if force_zone_letter and force_northern is not None:
         raise ValueError('set either force_zone_letter or force_northern, but not both')
     if force_zone_number is not None:
-        check_valid_zone(force_zone_number, force_zone_letter)
+        check_valid_zone_number(force_zone_number)
+    if force_zone_letter:
+        check_valid_zone_letter(force_zone_letter)
 
     lat_rad = mathlib.radians(latitude)
     lat_sin = mathlib.sin(lat_rad)
