@@ -225,6 +225,17 @@ def test_from_latlon_range_forced_fails(
         UTM.from_latlon(lat, lon, force_zone_number, force_zone_letter)
 
 
+@pytest.mark.parametrize("force_zone_letter", ["A", "B", "I", "O", "Y", "Z"])
+def test_from_latlon_invalid_forced_letter_only_fails(force_zone_letter):
+    """An invalid force_zone_letter must be rejected even when no
+    force_zone_number is supplied. Otherwise the bad letter is accepted and
+    silently drives the hemisphere (letters < 'N' add 10,000,000 m to the
+    northing), producing a wrong result for a nonexistent zone."""
+    with pytest.raises(UTM.OutOfRangeError):
+        UTM.from_latlon(40.71435, -74.00597,
+                        force_zone_letter=force_zone_letter)
+
+
 def test_to_latlon_range_ok():
     """to_latlon should work for good values"""
     for i in range(100000, 999999, 1000):
