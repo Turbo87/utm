@@ -182,6 +182,18 @@ def test_to_latlon_numpy_static():
     )
 
 
+@pytest.mark.skipif(not use_numpy, reason="numpy not installed")
+@pytest.mark.parametrize("northern", [True, False])
+def test_to_latlon_unsigned_coordinates(northern):
+    easting = np.array([400000, 600000], dtype=np.uint32)
+    northing = np.array([4000000, 5000000], dtype=np.uint32)
+    result = UTM.to_latlon(easting, northing, 32, northern=northern)
+    expected = UTM.to_latlon(
+        easting.astype(float), northing.astype(float), 32, northern=northern
+    )
+    np.testing.assert_allclose(result, expected)
+
+
 def test_from_latlon_range_ok():
     """from_latlon should work for good values"""
     for i in range(-8000, 8400):
