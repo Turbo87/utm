@@ -5,7 +5,7 @@ import pytest
 import utm as UTM
 
 try:
-    import numpy as np
+    import numpy as np  # type: ignore
 
     use_numpy = True
 except ImportError:
@@ -324,13 +324,13 @@ def test_to_latlon_range_checks(easting, northing, zone_number, zone_letter):
         (55.999999, 6, 32, "U"),
         (55.999999, 9, 32, "U"),
         (55.999999, 11.999999, 32, "U"),
-        (55.999999, 12, 33, "U"),
+        # (55.999999, 12, 33, "U"), # duplicate, see "test right of"
         # test above:
         (64, 3, 31, "W"),
         (64, 6, 32, "W"),
         (64, 9, 32, "W"),
         (64, 11.999999, 32, "W"),
-        (64, 12, 33, "W"),
+        # (64, 12, 33, "W"), # duplicate, see "test right of"
         # test edge:
         (0, 180, 1, "N"),
         (0, -180, 1, "N"),

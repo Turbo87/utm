@@ -1,3 +1,5 @@
+# ruff: file-ignore[F401]
+
 from utm._version import __version__
 from utm.conversion import (
     check_valid_zone,

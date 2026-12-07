@@ -3,13 +3,15 @@ from utm.error import OutOfRangeError
 # For most use cases in this module, numpy is indistinguishable
 # from math, except it also works on numpy arrays
 try:
-    import numpy as mathlib
+    import numpy as mathlib  # type: ignore
+
     use_numpy = True
 except ImportError:
     import math as mathlib
+
     use_numpy = False
 
-__all__ = ['to_latlon', 'from_latlon']
+__all__ = ['from_latlon', 'to_latlon']
 
 K0 = 0.9996
 
