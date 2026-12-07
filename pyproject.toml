@@ -23,6 +23,7 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
   "Topic :: Scientific/Engineering :: GIS",
 ]
 dependencies = []
@@ -35,8 +36,8 @@ numpy1 = [
   "numpy==1.26.4;python_version >= '3.9' and python_version < '3.13'",
 ]
 numpy2 = [
-  # NumPy 2.5 supports Python 3.12-3.14
-  "numpy==2.5.1; python_version >= '3.12' and python_version < '3.15'",
+  # NumPy 2.5 supports Python 3.12-3.14 (<2.5.2) / 3.12-3.15 (>=2.5.2)
+  "numpy==2.5.2; python_version >= '3.12' and python_version < '3.16'",
   # NumPy 2.4 supports Python 3.11-3.13
   "numpy==2.4.6; python_version >= '3.11' and python_version < '3.12'",
   # NumPy 2.2 supports Python 3.10-3.13
@@ -45,9 +46,8 @@ numpy2 = [
 
 [dependency-groups]
 test = [
-  "pytest==9.1.1; python_version >= '3.10' and python_version < '3.16'",
-  "pytest-cov==7.1.0; python_version >= '3.9' and python_version < '3.15'",
-  "tox>=4.58.0,<5.0.0; python_version >= '3.9' and python_version < '3.15'",
+  "pytest==9.2.0; python_version >= '3.10' and python_version < '3.16'",
+  "pytest-cov==7.1.0; python_version >= '3.9' and python_version < '3.16'",
 ]
 dev = [{ include-group = "test" }]
 release = ["build"]

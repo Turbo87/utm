@@ -17,6 +17,7 @@ jobs:
       fail-fast: true
       matrix:
         python-version:
+          - "3.15"
           - "3.14"
           - "3.13"
           - "3.12"
@@ -27,6 +28,8 @@ jobs:
           - "[numpy2]"
           - "[numpy1]"
         exclude:
+          - python-version: "3.15"
+            optional-deps: "[numpy1]"
           - python-version: "3.14"
             optional-deps: "[numpy1]"
           - python-version: "3.13"
@@ -56,11 +59,11 @@ jobs:
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.14"
+          python-version: "3.15"
 
       - run: python -m build
 
-      - uses: pypa/gh-action-pypi-publish@v1.14.2
+      - uses: pypa/gh-action-pypi-publish@v1.14.3
         with:
           user: __token__
           password: ${{ secrets.PYPI_TOKEN }}
