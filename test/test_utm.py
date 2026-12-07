@@ -1,7 +1,8 @@
-import utm as UTM
-
 import functools
+
 import pytest
+
+import utm as UTM
 
 try:
     import numpy as np

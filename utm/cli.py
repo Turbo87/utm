@@ -1,7 +1,9 @@
 #!/usr/bin/env python
 
 import argparse
+
 import utm
+
 
 def main():
     parser = argparse.ArgumentParser(description='Bidirectional UTM-WGS84 converter for python')
