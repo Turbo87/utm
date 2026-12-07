@@ -73,3 +73,8 @@ packages = ["utm"]
 
 [tool.setuptools.dynamic]
 version = { attr = "utm._version.__version__" }
+
+[tool.uv]
+conflicts = [
+  [{ extra = "numpy1" }, { extra = "numpy2" }],
+]
