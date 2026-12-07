@@ -19,17 +19,18 @@ def main():
 
     args = parser.parse_args()
 
-    if all(arg in args for arg in ['easting', 'northing', 'zone_number', 'zone_letter']):
-        if args.zone_letter == '':
-            parser_utm.print_usage()
-            print("utm-converter utm: error: too few arguments")
-            exit()
-
-        coordinate = utm.to_latlon(args.easting, args.northing,
-                                   args.zone_number, args.zone_letter)
-
-    elif all(arg in args for arg in ['latitude', 'longitude']):
-        coordinate = utm.from_latlon(args.latitude, args.longitude)
+    if args.command == 'latlon':
+        coordinate = utm.from_latlon(
+            args.latitude,
+            args.longitude,
+        )
+    elif args.command == 'utm':
+        coordinate = utm.to_latlon(
+            args.easting,
+            args.northing,
+            args.zone_number,
+            args.zone_letter,
+        )
 
     print(','.join(str(component) for component in coordinate))
 
