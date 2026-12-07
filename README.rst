@@ -113,6 +113,13 @@ Run tests
 After preparing the development environment, run the unit test suite by
 calling ``pytest``.
 
+Code style
+^^^^^^^^^^
+
+We use `ruff <https://docs.astral.sh/ruff/>` for linting and formatting,
+using the default configuration, with minimal changes to ensure we're
+meeting our desired python version support.
+
 Changelog
 ---------
 
