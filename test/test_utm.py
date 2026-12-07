@@ -1,10 +1,11 @@
-import utm as UTM
-
 import functools
+
 import pytest
 
+import utm as UTM
+
 try:
-    import numpy as np
+    import numpy as np  # type: ignore
 
     use_numpy = True
 except ImportError:
@@ -24,6 +25,7 @@ def assert_utm_equal(a, b):
 
 def assert_latlon_equal(a, b):
     if use_numpy and isinstance(b[0], np.ndarray):
+
         def longitude_close(lon1, lon2, rtol=1e-4, atol=1e-4):
             # Check if longitudes are close after normalization
             is_close = functools.partial(np.isclose, lon1, rtol=rtol, atol=atol)
@@ -31,15 +33,18 @@ def assert_latlon_equal(a, b):
 
         assert np.allclose(a[0], b[0], rtol=1e-4, atol=1e-4)
         if isinstance(a[1], np.ndarray):
-            assert all(longitude_close(lon_a, lon_b) for lon_a, lon_b in zip(a[1].flatten(), b[1].flatten()))
+            assert all(
+                longitude_close(lon_a, lon_b)
+                for lon_a, lon_b in zip(a[1].flatten(), b[1].flatten())
+            )
         else:
             assert all(longitude_close(a[1], lon_b) for lon_b in b[1].flatten())
     else:
         assert a[0] == pytest.approx(b[0], 4)
         assert (
-            a[1] == pytest.approx(b[1], 4) or
-            a[1] == pytest.approx(b[1] - 360, 4) or
-            a[1] == pytest.approx(b[1] + 360, 4)
+            a[1] == pytest.approx(b[1], 4)
+            or a[1] == pytest.approx(b[1] - 360, 4)
+            or a[1] == pytest.approx(b[1] + 360, 4)
         )
 
 
@@ -114,7 +119,7 @@ known_values = [
     (
         (0, -180),
         (166021, 0, 1, "N"),
-        {"northern": True}
+        {"northern": True},
     ),
 ]
 
@@ -140,9 +145,7 @@ def test_from_latlon_numpy_static():
     result = UTM.from_latlon(lats, lons)
     assert_utm_equal(
         (
-            np.array(
-                [166021.44317933032, 277707.83075574087, 544268.12794623]
-            ),
+            np.array([166021.44317933032, 277707.83075574087, 544268.12794623]),
             np.array([0.0, 331796.29167519242, 663220.7198366751]),
             31,
             "N",
@@ -177,9 +180,7 @@ def test_to_latlon_numpy_static():
         31,
         northern=True,
     )
-    assert_latlon_equal(
-        (np.array([0.0, 3.0, 6.0]), np.array([0.0, 1.0, 3.4])), result
-    )
+    assert_latlon_equal((np.array([0.0, 3.0, 6.0]), np.array([0.0, 1.0, 3.4])), result)
 
 
 @pytest.mark.skipif(not use_numpy, reason="numpy not installed")
@@ -229,9 +230,7 @@ def test_from_latlon_range_fails(lat, lon):
     "lat, lon, force_zone_number, force_zone_letter",
     [(40.71435, -74.00597, 70, "T"), (40.71435, -74.00597, 18, "A")],
 )
-def test_from_latlon_range_forced_fails(
-    lat, lon, force_zone_number, force_zone_letter
-):
+def test_from_latlon_range_forced_fails(lat, lon, force_zone_number, force_zone_letter):
     """from_latlon should fail with out-of-bounds input"""
     with pytest.raises(UTM.OutOfRangeError):
         UTM.from_latlon(lat, lon, force_zone_number, force_zone_letter)
@@ -244,8 +243,7 @@ def test_from_latlon_invalid_forced_letter_only_fails(force_zone_letter):
     silently drives the hemisphere (letters < 'N' add 10,000,000 m to the
     northing), producing a wrong result for a nonexistent zone."""
     with pytest.raises(UTM.OutOfRangeError):
-        UTM.from_latlon(40.71435, -74.00597,
-                        force_zone_letter=force_zone_letter)
+        UTM.from_latlon(40.71435, -74.00597, force_zone_letter=force_zone_letter)
 
 
 def test_to_latlon_range_ok():
@@ -323,13 +321,13 @@ def test_to_latlon_range_checks(easting, northing, zone_number, zone_letter):
         (55.999999, 6, 32, "U"),
         (55.999999, 9, 32, "U"),
         (55.999999, 11.999999, 32, "U"),
-        (55.999999, 12, 33, "U"),
+        # (55.999999, 12, 33, "U"), # duplicate, see "test right of"
         # test above:
         (64, 3, 31, "W"),
         (64, 6, 32, "W"),
         (64, 9, 32, "W"),
         (64, 11.999999, 32, "W"),
-        (64, 12, 33, "W"),
+        # (64, 12, 33, "W"), # duplicate, see "test right of"
         # test edge:
         (0, 180, 1, "N"),
         (0, -180, 1, "N"),
@@ -425,47 +423,46 @@ def test_force_west():
 
 def test_force_north():
     # Force southern point to northern zone letter
-    assert_equal_lat(UTM.from_latlon(-0.1, 0, 31, 'N'), -0.1)
+    assert_equal_lat(UTM.from_latlon(-0.1, 0, 31, "N"), -0.1)
 
     # Again, using force northern
     assert_equal_lat(
-        UTM.from_latlon(-0.1, 0, 31, force_northern=True), -0.1, northern=True)
+        UTM.from_latlon(-0.1, 0, 31, force_northern=True), -0.1, northern=True
+    )
 
 
 def test_force_south():
     # Force northern point to southern zone letter
-    assert_equal_lat(UTM.from_latlon(0.1, 0, 31, 'M'), 0.1)
+    assert_equal_lat(UTM.from_latlon(0.1, 0, 31, "M"), 0.1)
 
     # Again, using force northern as False
     assert_equal_lat(
-        UTM.from_latlon(0.1, 0, 31, force_northern=True), 0.1, northern=True)
+        UTM.from_latlon(0.1, 0, 31, force_northern=True), 0.1, northern=True
+    )
 
 
 def test_force_south_lowercase_letter():
     # Force northern point to a lowercase southern zone letter
-    assert_equal_lat(UTM.from_latlon(0.1, 0, 31, 'm'), 0.1)
+    assert_equal_lat(UTM.from_latlon(0.1, 0, 31, "m"), 0.1)
 
 
 @pytest.mark.skipif(not use_numpy, reason="numpy not installed")
 def test_no_force_numpy():
     # Point above and below equator
     lats = np.array([-0.1, 0.1])
-    with pytest.raises(ValueError,
-                       match="latitudes must all have the same sign"):
-      UTM.from_latlon(lats, np.array([0, 0]))
+    with pytest.raises(ValueError, match="latitudes must all have the same sign"):
+        UTM.from_latlon(lats, np.array([0, 0]))
 
 
 @pytest.mark.skipif(not use_numpy, reason="numpy not installed")
-@pytest.mark.parametrize("zone", ('N', 'M'))
+@pytest.mark.parametrize("zone", ("N", "M"))
 def test_force_numpy(zone):
     # Point above and below equator
     lats = np.array([-0.1, 0.1])
 
-    result = UTM.from_latlon(
-        lats, np.array([0, 0]), force_zone_letter=zone)
+    result = UTM.from_latlon(lats, np.array([0, 0]), force_zone_letter=zone)
     for expected_lat, easting, northing in zip(lats, *result[:2]):
-        assert_equal_lat(
-            (easting, northing, result[2], result[3]), expected_lat)
+        assert_equal_lat((easting, northing, result[2], result[3]), expected_lat)
 
 
 @pytest.mark.skipif(not use_numpy, reason="numpy not installed")
@@ -474,19 +471,21 @@ def test_force_numpy_force_northern_true(force_northern):
     # Point above and below equator
     lats = np.array([-0.1, 0.1])
 
-    result = UTM.from_latlon(
-        lats, np.array([0, 0]), force_northern=force_northern)
+    result = UTM.from_latlon(lats, np.array([0, 0]), force_northern=force_northern)
     for expected_lat, easting, northing in zip(lats, *result[:2]):
         assert_equal_lat(
-            (easting, northing, result[2], result[3]), expected_lat,
-            northern=force_northern)
+            (easting, northing, result[2], result[3]),
+            expected_lat,
+            northern=force_northern,
+        )
 
 
 def test_force_both():
     # Force both letter and northern not allowed
-    with pytest.raises(ValueError, match="set either force_zone_letter or "
-                                         "force_northern, but not both"):
-        UTM.from_latlon(-0.1, 0, 31, 'N', True)
+    with pytest.raises(
+        ValueError, match="set either force_zone_letter or force_northern, but not both"
+    ):
+        UTM.from_latlon(-0.1, 0, 31, "N", True)
 
 
 def test_version():
@@ -509,11 +508,11 @@ def test_numpy_args_not_modified():
 @pytest.mark.parametrize(
     "zone_number, expected_lon",
     [
-        (1,  -177),
+        (1, -177),
         (12, -111),
-        (16,  -87),
-        (31,    3),
-        (37,   39),
+        (16, -87),
+        (31, 3),
+        (37, 39),
     ],
 )
 def test_zone_number_to_central_longitude(zone_number, expected_lon):
@@ -524,11 +523,11 @@ def test_zone_number_to_central_longitude(zone_number, expected_lon):
 @pytest.mark.parametrize(
     "zone_letter, expected_lat",
     [
-        ("X",  78),
+        ("X", 78),
         ("C", -76),
         ("E", -60),
         ("F", -52),
-        ("Q",  20),
+        ("Q", 20),
     ],
 )
 def test_zone_letter_to_central_latitude(zone_letter, expected_lat):

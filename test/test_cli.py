@@ -1,7 +1,7 @@
-from pathlib import Path
 import subprocess
 import sys
 import sysconfig
+from pathlib import Path
 
 import pytest
 
@@ -11,11 +11,15 @@ def cli_command(request):
     if request.param == "module":
         return [sys.executable, "-m", "utm.cli"]
     if request.param == "entry_point":
-        return [sys.executable, "-c", (
-            "from importlib.metadata import entry_points; "
-            "entry, = entry_points(group='console_scripts', name='utm-converter'); "
-            "entry.load()()"
-        )]
+        return [
+            sys.executable,
+            "-c",
+            (
+                "from importlib.metadata import entry_points; "
+                "entry, = entry_points(group='console_scripts', name='utm-converter'); "
+                "entry.load()()"
+            ),
+        ]
     executable = "utm-converter.exe" if sys.platform == "win32" else "utm-converter"
     return [str(Path(sysconfig.get_path("scripts")) / executable)]
 

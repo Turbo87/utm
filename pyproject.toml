@@ -45,11 +45,17 @@ numpy2 = [
 ]
 
 [dependency-groups]
+format = [
+  "ruff>=0.17.6",
+]
 test = [
   "pytest==9.2.0; python_version >= '3.10' and python_version < '3.16'",
   "pytest-cov==7.1.0; python_version >= '3.9' and python_version < '3.16'",
 ]
-dev = [{ include-group = "test" }]
+dev = [
+    { include-group = "format" },
+    { include-group = "test" },
+]
 release = ["build"]
 
 [project.scripts]
@@ -67,6 +73,13 @@ documentation = "https://github.com/Turbo87/utm/blob/master/README.rst"
 [build-system]
 requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
+
+[tool.ruff]
+# Configure deviations from the default Ruff config here
+# See: https://docs.astral.sh/ruff/configuration/
+
+# Keep this in sync with the version specified in `requires_python`
+target-version = "py310"
 
 [tool.setuptool]
 packages = ["utm"]

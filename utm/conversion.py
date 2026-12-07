@@ -3,13 +3,15 @@ from utm.error import OutOfRangeError
 # For most use cases in this module, numpy is indistinguishable
 # from math, except it also works on numpy arrays
 try:
-    import numpy as mathlib
+    import numpy as mathlib  # type: ignore
+
     use_numpy = True
 except ImportError:
     import math as mathlib
+
     use_numpy = False
 
-__all__ = ['to_latlon', 'from_latlon']
+__all__ = ["from_latlon", "to_latlon"]
 
 K0 = 0.9996
 
@@ -25,15 +27,15 @@ _E3 = _E2 * _E
 _E4 = _E3 * _E
 _E5 = _E4 * _E
 
-M1 = (1 - E / 4 - 3 * E2 / 64 - 5 * E3 / 256)
-M2 = (3 * E / 8 + 3 * E2 / 32 + 45 * E3 / 1024)
-M3 = (15 * E2 / 256 + 45 * E3 / 1024)
-M4 = (35 * E3 / 3072)
+M1 = 1 - E / 4 - 3 * E2 / 64 - 5 * E3 / 256
+M2 = 3 * E / 8 + 3 * E2 / 32 + 45 * E3 / 1024
+M3 = 15 * E2 / 256 + 45 * E3 / 1024
+M4 = 35 * E3 / 3072
 
-P2 = (3 / 2 * _E - 27 / 32 * _E3 + 269 / 512 * _E5)
-P3 = (21 / 16 * _E2 - 55 / 32 * _E4)
-P4 = (151 / 96 * _E3 - 417 / 128 * _E5)
-P5 = (1097 / 512 * _E4)
+P2 = 3 / 2 * _E - 27 / 32 * _E3 + 269 / 512 * _E5
+P3 = 21 / 16 * _E2 - 55 / 32 * _E4
+P4 = 151 / 96 * _E3 - 417 / 128 * _E5
+P5 = 1097 / 512 * _E4
 
 R = 6378137
 
@@ -52,13 +54,13 @@ def in_bounds(x, lower, upper, upper_strict=False):
 
 def check_valid_zone_letter(zone_letter):
     zone_letter = zone_letter.upper()
-    if not 'C' <= zone_letter <= 'X' or zone_letter in ['I', 'O']:
-        raise OutOfRangeError('zone letter out of range (must be between C and X)')
+    if not "C" <= zone_letter <= "X" or zone_letter in ["I", "O"]:
+        raise OutOfRangeError("zone letter out of range (must be between C and X)")
 
 
 def check_valid_zone_number(zone_number):
     if not 1 <= zone_number <= 60:
-        raise OutOfRangeError('zone number out of range (must be between 1 and 60)')
+        raise OutOfRangeError("zone number out of range (must be between 1 and 60)")
 
 
 def check_valid_zone(zone_number, zone_letter):
@@ -76,60 +78,66 @@ def mod_angle(value):
     return (value + mathlib.pi) % (2 * mathlib.pi) - mathlib.pi
 
 
-def to_latlon(easting, northing, zone_number, zone_letter=None, northern=None, strict=True):
+def to_latlon(
+    easting, northing, zone_number, zone_letter=None, northern=None, strict=True
+):
     """This function converts UTM coordinates to Latitude and Longitude
 
-        Parameters
-        ----------
-        easting: int or NumPy array
-            Easting value of UTM coordinates
+     Parameters
+     ----------
+     easting: int or NumPy array
+         Easting value of UTM coordinates
 
-        northing: int or NumPy array
-            Northing value of UTM coordinates
+     northing: int or NumPy array
+         Northing value of UTM coordinates
 
-        zone_number: int
-            Zone number is represented with global map numbers of a UTM zone
-            numbers map. For more information see utmzones [1]_
+     zone_number: int
+         Zone number is represented with global map numbers of a UTM zone
+         numbers map. For more information see utmzones [1]_
 
-        zone_letter: str
-            Zone letter can be represented as string values.  UTM zone
-            designators can be seen in [1]_
+     zone_letter: str
+         Zone letter can be represented as string values.  UTM zone
+         designators can be seen in [1]_
 
-        northern: bool
-            You can set True (North) or False (South) as an alternative to
-            providing a zone letter. Default is None
+     northern: bool
+         You can set True (North) or False (South) as an alternative to
+         providing a zone letter. Default is None
 
-        strict: bool
-            Raise an OutOfRangeError if outside of bounds
+     strict: bool
+         Raise an OutOfRangeError if outside of bounds
 
-        Returns
-        -------
-        latitude: float or NumPy array
-            Latitude between 80 deg S and 84 deg N, e.g. (-80.0 to 84.0)
+     Returns
+     -------
+     latitude: float or NumPy array
+         Latitude between 80 deg S and 84 deg N, e.g. (-80.0 to 84.0)
 
-        longitude: float or NumPy array
-            Longitude between 180 deg W and 180 deg E, e.g. (-180.0 to 180.0).
+     longitude: float or NumPy array
+         Longitude between 180 deg W and 180 deg E, e.g. (-180.0 to 180.0).
 
 
-       .. _[1]: http://www.jaworski.ca/utmzones.htm
+    .. _[1]: http://www.jaworski.ca/utmzones.htm
 
     """
     if not zone_letter and northern is None:
-        raise ValueError('either zone_letter or northern needs to be set')
+        raise ValueError("either zone_letter or northern needs to be set")
     elif zone_letter and northern is not None:
-        raise ValueError('set either zone_letter or northern, but not both')
+        raise ValueError("set either zone_letter or northern, but not both")
 
     if strict:
         if not in_bounds(easting, 100000, 1000000, upper_strict=True):
-            raise OutOfRangeError('easting out of range (must be between 100,000 m and 999,999 m)')
+            raise OutOfRangeError(
+                "easting out of range (must be between 100,000 m and 999,999 m)"
+            )
         if not in_bounds(northing, 0, 10000000):
-            raise OutOfRangeError('northing out of range (must be between 0 m and 10,000,000 m)')
+            raise OutOfRangeError(
+                "northing out of range (must be between 0 m and 10,000,000 m)"
+            )
 
     check_valid_zone(zone_number, zone_letter)
 
     if zone_letter:
         zone_letter = zone_letter.upper()
-        northern = (zone_letter >= 'N')
+        northern = zone_letter >= "N"
 
     x = easting - 500000.0
     y = northing if northern else northing - 10000000.0
@@ -137,11 +145,13 @@ def to_latlon(easting, northing, zone_number, zone_letter=None, northern=None, s
     m = y / K0
     mu = m / (R * M1)
 
-    p_rad = (mu +
-             P2 * mathlib.sin(2 * mu) +
-             P3 * mathlib.sin(4 * mu) +
-             P4 * mathlib.sin(6 * mu) +
-             P5 * mathlib.sin(8 * mu))
+    p_rad = (
+        mu
+        + P2 * mathlib.sin(2 * mu)
+        + P3 * mathlib.sin(4 * mu)
+        + P4 * mathlib.sin(6 * mu)
+        + P5 * mathlib.sin(8 * mu)
+    )
 
     p_sin = mathlib.sin(p_rad)
     p_sin2 = p_sin * p_sin
@@ -169,70 +179,84 @@ def to_latlon(easting, northing, zone_number, zone_letter=None, northern=None, s
     d6 = d5 * d
 
     latitude = p_rad - (p_tan / r) * (
-                 d2 / 2 -
-                 d4 / 24 * (5 + 3 * p_tan2 + 10 * c - 4 * c2 - 9 * E_P2) +
-                 d6 / 720 * (61 + 90 * p_tan2 + 298 * c + 45 * p_tan4 - 252 * E_P2 - 3 * c2))
+        d2 / 2
+        - d4 / 24 * (5 + 3 * p_tan2 + 10 * c - 4 * c2 - 9 * E_P2)
+        + d6 / 720 * (61 + 90 * p_tan2 + 298 * c + 45 * p_tan4 - 252 * E_P2 - 3 * c2)
+    )
 
-    longitude = (d -
-                 d3 / 6 * (1 + 2 * p_tan2 + c) +
-                 d5 / 120 * (5 - 2 * c + 28 * p_tan2 - 3 * c2 + 8 * E_P2 + 24 * p_tan4)) / p_cos
+    longitude = (
+        d
+        - d3 / 6 * (1 + 2 * p_tan2 + c)
+        + d5 / 120 * (5 - 2 * c + 28 * p_tan2 - 3 * c2 + 8 * E_P2 + 24 * p_tan4)
+    ) / p_cos
 
-    longitude = mod_angle(longitude + mathlib.radians(zone_number_to_central_longitude(zone_number)))
+    longitude = mod_angle(
+        longitude + mathlib.radians(zone_number_to_central_longitude(zone_number))
+    )
 
-    return (mathlib.degrees(latitude),
-            mathlib.degrees(longitude))
+    return (mathlib.degrees(latitude), mathlib.degrees(longitude))
 
 
-def from_latlon(latitude, longitude, force_zone_number=None, force_zone_letter=None, force_northern=None):
+def from_latlon(
+    latitude,
+    longitude,
+    force_zone_number=None,
+    force_zone_letter=None,
+    force_northern=None,
+):
     """This function converts Latitude and Longitude to UTM coordinate
 
-        Parameters
-        ----------
-        latitude: float or NumPy array
-            Latitude between 80 deg S and 84 deg N, e.g. (-80.0 to 84.0)
+     Parameters
+     ----------
+     latitude: float or NumPy array
+         Latitude between 80 deg S and 84 deg N, e.g. (-80.0 to 84.0)
 
-        longitude: float or NumPy array
-            Longitude between 180 deg W and 180 deg E, e.g. (-180.0 to 180.0).
+     longitude: float or NumPy array
+         Longitude between 180 deg W and 180 deg E, e.g. (-180.0 to 180.0).
 
-        force_zone_number: int
-            Zone number is represented by global map numbers of an UTM zone
-            numbers map. You may force conversion to be included within one
-            UTM zone number.  For more information see utmzones [1]_
+     force_zone_number: int
+         Zone number is represented by global map numbers of an UTM zone
+         numbers map. You may force conversion to be included within one
+         UTM zone number.  For more information see utmzones [1]_
 
-        force_zone_letter: str
-            You may force conversion to be included within one UTM zone
-            letter.  For more information see utmzones [1]_
+     force_zone_letter: str
+         You may force conversion to be included within one UTM zone
+         letter.  For more information see utmzones [1]_
 
-        force_northern: bool
-            You can set True (North) or False (South) as an alternative to
-            forcing with a zone letter. When set, the returned zone_letter will
-            be None. Default is None
+     force_northern: bool
+         You can set True (North) or False (South) as an alternative to
+         forcing with a zone letter. When set, the returned zone_letter will
+         be None. Default is None
 
-        Returns
-        -------
-        easting: float or NumPy array
-            Easting value of UTM coordinates
+     Returns
+     -------
+     easting: float or NumPy array
+         Easting value of UTM coordinates
 
-        northing: float or NumPy array
-            Northing value of UTM coordinates
+     northing: float or NumPy array
+         Northing value of UTM coordinates
 
-        zone_number: int
-            Zone number is represented by global map numbers of a UTM zone
-            numbers map. More information see utmzones [1]_
+     zone_number: int
+         Zone number is represented by global map numbers of a UTM zone
+         numbers map. More information see utmzones [1]_
 
-        zone_letter: str
-            Zone letter is represented by a string value. UTM zone designators
-            can be accessed in [1]_
+     zone_letter: str
+         Zone letter is represented by a string value. UTM zone designators
+         can be accessed in [1]_
 
 
-       .. _[1]: http://www.jaworski.ca/utmzones.htm
+    .. _[1]: http://www.jaworski.ca/utmzones.htm
     """
     if not in_bounds(latitude, -80, 84):
-        raise OutOfRangeError('latitude out of range (must be between 80 deg S and 84 deg N)')
+        raise OutOfRangeError(
+            "latitude out of range (must be between 80 deg S and 84 deg N)"
+        )
     if not in_bounds(longitude, -180, 180):
-        raise OutOfRangeError('longitude out of range (must be between 180 deg W and 180 deg E)')
+        raise OutOfRangeError(
+            "longitude out of range (must be between 180 deg W and 180 deg E)"
+        )
     if force_zone_letter and force_northern is not None:
-        raise ValueError('set either force_zone_letter or force_northern, but not both')
+        raise ValueError("set either force_zone_letter or force_northern, but not both")
     if force_zone_number is not None:
         check_valid_zone_number(force_zone_number)
     if force_zone_letter:
@@ -257,7 +281,7 @@ def from_latlon(latitude, longitude, force_zone_number=None, force_zone_letter=N
         zone_letter = force_zone_letter
 
     if force_northern is None:
-        northern = (zone_letter.upper() >= 'N')
+        northern = zone_letter.upper() >= "N"
     else:
         northern = force_northern
 
@@ -275,18 +299,34 @@ def from_latlon(latitude, longitude, force_zone_number=None, force_zone_letter=N
     a5 = a4 * a
     a6 = a5 * a
 
-    m = R * (M1 * lat_rad -
-             M2 * mathlib.sin(2 * lat_rad) +
-             M3 * mathlib.sin(4 * lat_rad) -
-             M4 * mathlib.sin(6 * lat_rad))
+    m = R * (
+        M1 * lat_rad
+        - M2 * mathlib.sin(2 * lat_rad)
+        + M3 * mathlib.sin(4 * lat_rad)
+        - M4 * mathlib.sin(6 * lat_rad)
+    )
 
-    easting = K0 * n * (a +
-                        a3 / 6 * (1 - lat_tan2 + c) +
-                        a5 / 120 * (5 - 18 * lat_tan2 + lat_tan4 + 72 * c - 58 * E_P2)) + 500000
+    easting = (
+        K0
+        * n
+        * (
+            a
+            + a3 / 6 * (1 - lat_tan2 + c)
+            + a5 / 120 * (5 - 18 * lat_tan2 + lat_tan4 + 72 * c - 58 * E_P2)
+        )
+        + 500000
+    )
 
-    northing = K0 * (m + n * lat_tan * (a2 / 2 +
-                                        a4 / 24 * (5 - lat_tan2 + 9 * c + 4 * c**2) +
-                                        a6 / 720 * (61 - 58 * lat_tan2 + lat_tan4 + 600 * c - 330 * E_P2)))
+    northing = K0 * (
+        m
+        + n
+        * lat_tan
+        * (
+            a2 / 2
+            + a4 / 24 * (5 - lat_tan2 + 9 * c + 4 * c**2)
+            + a6 / 720 * (61 - 58 * lat_tan2 + lat_tan4 + 600 * c - 330 * E_P2)
+        )
+    )
     check_signs = force_northern is None and force_zone_letter is None
     if check_signs and mixed_signs(latitude):
         raise ValueError("latitudes must all have the same sign")
@@ -341,10 +381,11 @@ def zone_number_to_central_longitude(zone_number):
     check_valid_zone_number(zone_number)
     return (zone_number - 1) * 6 - 180 + 3
 
+
 def zone_letter_to_central_latitude(zone_letter):
     check_valid_zone_letter(zone_letter)
     zone_letter = zone_letter.upper()
-    if zone_letter == 'X':
+    if zone_letter == "X":
         return 78
     else:
         return -76 + (ZONE_LETTERS.index(zone_letter) * 8)
