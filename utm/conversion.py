@@ -131,8 +131,8 @@ def to_latlon(easting, northing, zone_number, zone_letter=None, northern=None, s
         zone_letter = zone_letter.upper()
         northern = (zone_letter >= 'N')
 
-    x = easting - 500000
-    y = northing if northern else northing - 10000000
+    x = easting - 500000.0
+    y = northing if northern else northing - 10000000.0
 
     m = y / K0
     mu = m / (R * M1)
