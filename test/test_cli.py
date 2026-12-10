@@ -56,6 +56,14 @@ def test_utm(cli_command, tmp_path):
     )
 
 
+def test_utm_decimal_coordinates(cli_command, tmp_path):
+    output = run_cli(cli_command, tmp_path, "utm", "395201.31", "5673135.24", "32", "U")
+    latitude, longitude = output.strip().split(",")
+    assert (float(latitude), float(longitude)) == pytest.approx(
+        (51.2, 7.5), abs=0.00001
+    )
+
+
 def test_missing_command(cli_command, tmp_path):
     result = subprocess.run(
         cli_command, cwd=tmp_path, capture_output=True, text=True, check=False
