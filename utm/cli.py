@@ -90,12 +90,12 @@ def setup_arg_parser():
     )
     parser_utm.add_argument(
         "easting",
-        type=int,
+        type=float,
         help="Easting component of the UTM coordinate",
     )
     parser_utm.add_argument(
         "northing",
-        type=int,
+        type=float,
         help="Northing component of the UTM coordinate",
     )
     parser_utm.add_argument(
