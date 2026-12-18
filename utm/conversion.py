@@ -357,6 +357,11 @@ def latlon_to_zone_number(latitude, longitude):
         if isinstance(longitude, mathlib.ndarray):
             longitude = longitude.flat[0]
 
+        # Avoid rounding a float32 longitude across a zone boundary when
+        # adding the normalization offset.
+        if isinstance(longitude, mathlib.floating):
+            longitude = longitude.item()
+
     # Normalize longitude to be in the range [-180, 180)
     longitude = (longitude % 360 + 540) % 360 - 180
 
