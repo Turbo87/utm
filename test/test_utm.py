@@ -533,3 +533,11 @@ def test_zone_number_to_central_longitude(zone_number, expected_lon):
 def test_zone_letter_to_central_latitude(zone_letter, expected_lat):
     lat = UTM.zone_letter_to_central_latitude(zone_letter)
     assert lat == expected_lat
+
+
+@pytest.mark.skipif(not use_numpy, reason="numpy not installed")
+@pytest.mark.parametrize("longitude, zone", [(5.99999, 31), (-0.00001, 30), (179.99999, 60)])
+def test_float32_longitudes_west_of_zone_boundaries(longitude, zone):
+    lon = np.float32(longitude)
+    assert UTM.latlon_to_zone_number(0, lon) == zone
+    assert UTM.latlon_to_zone_number(0, np.array([lon])) == zone
