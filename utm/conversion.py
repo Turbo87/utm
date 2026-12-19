@@ -54,7 +54,11 @@ def in_bounds(x, lower, upper, upper_strict=False):
 
 def check_valid_zone_letter(zone_letter):
     zone_letter = zone_letter.upper()
-    if not "C" <= zone_letter <= "X" or zone_letter in ["I", "O"]:
+    if (
+        len(zone_letter) != 1
+        or not "C" <= zone_letter <= "X"
+        or zone_letter in ["I", "O"]
+    ):
         raise OutOfRangeError("zone letter out of range (must be between C and X)")
 
 
@@ -65,7 +69,7 @@ def check_valid_zone_number(zone_number):
 
 def check_valid_zone(zone_number, zone_letter):
     check_valid_zone_number(zone_number)
-    if zone_letter:
+    if zone_letter is not None:
         check_valid_zone_letter(zone_letter)
 
 
@@ -259,7 +263,7 @@ def from_latlon(
         raise ValueError("set either force_zone_letter or force_northern, but not both")
     if force_zone_number is not None:
         check_valid_zone_number(force_zone_number)
-    if force_zone_letter:
+    if force_zone_letter is not None:
         check_valid_zone_letter(force_zone_letter)
 
     lat_rad = mathlib.radians(latitude)

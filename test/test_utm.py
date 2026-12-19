@@ -236,7 +236,9 @@ def test_from_latlon_range_forced_fails(lat, lon, force_zone_number, force_zone_
         UTM.from_latlon(lat, lon, force_zone_number, force_zone_letter)
 
 
-@pytest.mark.parametrize("force_zone_letter", ["A", "B", "I", "O", "Y", "Z"])
+@pytest.mark.parametrize(
+    "force_zone_letter", ["A", "B", "I", "O", "Y", "Z", "MN", "N1", ""]
+)
 def test_from_latlon_invalid_forced_letter_only_fails(force_zone_letter):
     """An invalid force_zone_letter must be rejected even when no
     force_zone_number is supplied. Otherwise the bad letter is accepted and
@@ -376,7 +378,8 @@ def test_valid_zones(zone_number, zone_letter):
 
 
 @pytest.mark.parametrize(
-    "zone_number, zone_letter", [(-100, "C"), (20, "I"), (20, "O"), (0, "O")]
+    "zone_number, zone_letter",
+    [(-100, "C"), (20, "I"), (20, "O"), (0, "O"), (20, "MN"), (20, "")],
 )
 def test_invalid_zones(zone_number, zone_letter):
     with pytest.raises(UTM.OutOfRangeError):
