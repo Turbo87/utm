@@ -379,6 +379,13 @@ def latlon_to_zone_number(latitude, longitude):
 
 def zone_number_to_central_longitude(zone_number):
     check_valid_zone_number(zone_number)
+    # Narrow or unsigned NumPy integers can overflow even for valid zones.
+    if (
+        use_numpy
+        and isinstance(zone_number, (mathlib.integer, mathlib.ndarray))
+        and zone_number.dtype.kind in "iu"
+    ):
+        zone_number = zone_number.astype(mathlib.int64)
     return (zone_number - 1) * 6 - 180 + 3
 
 
