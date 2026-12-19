@@ -520,6 +520,18 @@ def test_zone_number_to_central_longitude(zone_number, expected_lon):
     assert lon == expected_lon
 
 
+@pytest.mark.skipif(not use_numpy, reason="numpy not installed")
+@pytest.mark.parametrize("dtype", ["uint8", "int8", "uint16"])
+def test_numpy_zone_number(dtype):
+    zone = np.array(10, dtype=dtype)
+    for number in (zone[()], zone):
+        assert UTM.zone_number_to_central_longitude(number) == -123
+        _, longitude = UTM.to_latlon(500000, 0, number, "N")
+        assert longitude == pytest.approx(-123, abs=1e-8)
+        easting, _, _, _ = UTM.from_latlon(0, -123, force_zone_number=number)
+        assert easting == pytest.approx(500000, abs=1e-6)
+
+
 @pytest.mark.parametrize(
     "zone_letter, expected_lat",
     [
