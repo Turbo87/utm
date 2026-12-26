@@ -7,6 +7,7 @@ Unreleased
 * Convert ``setup.py`` to ``pyproject.toml`` (#164)
 * Show a usage error instead of a traceback when ``utm-converter`` is run without a command
 * Accept decimal easting and northing values in ``utm-converter utm``
+* Fix ``from_latlon()`` returning ``inf``/wrong zone letters for NumPy integer latitude/longitude with narrow dtypes (e.g. ``int8``)
 * ...
 
 
