@@ -533,3 +533,25 @@ def test_zone_number_to_central_longitude(zone_number, expected_lon):
 def test_zone_letter_to_central_latitude(zone_letter, expected_lat):
     lat = UTM.zone_letter_to_central_latitude(zone_letter)
     assert lat == expected_lat
+
+
+@pytest.mark.skipif(not use_numpy, reason="numpy not installed")
+@pytest.mark.parametrize("dtype", ["int8", "int16", "int32", "int64", "uint8"])
+def test_from_latlon_narrow_integer_dtypes(dtype):
+    lat = np.array([50, 60], dtype=dtype)
+    lon = np.array([10, 11], dtype=dtype)
+    expected = UTM.from_latlon(lat.astype(float), lon.astype(float))
+
+    with np.errstate(over="raise"):
+        result = UTM.from_latlon(lat, lon)
+
+    assert np.allclose(result[0], expected[0])
+    assert np.allclose(result[1], expected[1])
+    assert result[2:] == expected[2:]
+
+
+@pytest.mark.skipif(not use_numpy, reason="numpy not installed")
+def test_zone_helpers_narrow_integer_dtypes():
+    assert UTM.conversion.latitude_to_zone_letter(np.int8(60)) == "V"
+    assert UTM.conversion.latitude_to_zone_letter(np.array([84], dtype="int8")) == "X"
+    assert UTM.conversion.latlon_to_zone_number(np.int8(60), np.int8(10)) == 32

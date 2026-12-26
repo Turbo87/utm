@@ -69,6 +69,19 @@ def check_valid_zone(zone_number, zone_letter):
         check_valid_zone_letter(zone_letter)
 
 
+def _promote_integers(x):
+    """Convert NumPy integer (or bool) scalars and arrays to float64.
+
+    Narrow integer dtypes would otherwise overflow in the arithmetic below
+    (e.g. ``int8 + 80``) and NumPy converts them to float16/float32 in
+    ``radians()``, which loses precision or overflows to ``inf``.
+    """
+    if use_numpy and isinstance(x, (mathlib.ndarray, mathlib.generic)):
+        if x.dtype.kind in "iub":
+            return x.astype(mathlib.float64)
+    return x
+
+
 def mixed_signs(x):
     return use_numpy and mathlib.min(x) < 0 and mathlib.max(x) >= 0
 
@@ -247,6 +260,9 @@ def from_latlon(
 
     .. _[1]: http://www.jaworski.ca/utmzones.htm
     """
+    latitude = _promote_integers(latitude)
+    longitude = _promote_integers(longitude)
+
     if not in_bounds(latitude, -80, 84):
         raise OutOfRangeError(
             "latitude out of range (must be between 80 deg S and 84 deg N)"
@@ -341,6 +357,7 @@ def latitude_to_zone_letter(latitude):
     # User responsibility to make sure that all points are in one zone
     if use_numpy and isinstance(latitude, mathlib.ndarray):
         latitude = latitude.flat[0]
+    latitude = _promote_integers(latitude)
 
     if -80 <= latitude <= 84:
         return ZONE_LETTERS[int(latitude + 80) >> 3]
@@ -356,6 +373,8 @@ def latlon_to_zone_number(latitude, longitude):
             latitude = latitude.flat[0]
         if isinstance(longitude, mathlib.ndarray):
             longitude = longitude.flat[0]
+    latitude = _promote_integers(latitude)
+    longitude = _promote_integers(longitude)
 
     # Normalize longitude to be in the range [-180, 180)
     longitude = (longitude % 360 + 540) % 360 - 180
