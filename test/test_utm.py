@@ -533,3 +533,56 @@ def test_zone_number_to_central_longitude(zone_number, expected_lon):
 def test_zone_letter_to_central_latitude(zone_letter, expected_lat):
     lat = UTM.zone_letter_to_central_latitude(zone_letter)
     assert lat == expected_lat
+
+
+@pytest.mark.parametrize(
+    "number, letter, south, north, west, east",
+    [
+        (1, "C", -80, -72, -180, -174),
+        (18, "n", 0, 8, -78, -72),
+        (60, "X", 72, 84, 174, 180),
+        (31, "V", 56, 64, 0, 3),
+        (32, "v", 56, 64, 3, 12),
+        (32, "W", 64, 72, 6, 12),
+        (31, "X", 72, 84, 0, 9),
+        (33, "x", 72, 84, 9, 21),
+        (35, "X", 72, 84, 21, 33),
+        (37, "X", 72, 84, 33, 42),
+    ],
+)
+def test_zone_to_latlon_corners(number, letter, south, north, west, east):
+    assert UTM.zone_to_latlon_corners(number, letter) == [
+        (north, west),
+        (north, east),
+        (south, east),
+        (south, west),
+    ]
+
+
+@pytest.mark.parametrize(
+    "number, letter",
+    [
+        (32, "X"),
+        (34, "x"),
+        (36, "X"),
+        (0, "N"),
+        (61, "N"),
+        (1.5, "N"),
+        (True, "N"),
+        (1, "I"),
+        (1, "O"),
+        (1, "A"),
+        (1, "Z"),
+        (1, ""),
+        (1, "UV"),
+        (1, None),
+    ],
+)
+def test_invalid_zone_to_latlon_corners(number, letter):
+    with pytest.raises(UTM.OutOfRangeError):
+        UTM.zone_to_latlon_corners(number, letter)
+
+
+@pytest.mark.skipif(not use_numpy, reason="numpy not installed")
+def test_zone_corners_with_numpy_integer():
+    assert UTM.zone_to_latlon_corners(np.int8(60), "N")[1] == (8, 180)

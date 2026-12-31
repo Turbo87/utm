@@ -1,3 +1,5 @@
+from numbers import Integral
+
 from utm.error import OutOfRangeError
 
 # For most use cases in this module, numpy is indistinguishable
@@ -40,6 +42,17 @@ P5 = 1097 / 512 * _E4
 R = 6378137
 
 ZONE_LETTERS = "CDEFGHJKLMNPQRSTUVWXX"
+
+# West and east boundaries of the non-standard grid zones in Norway and
+# Svalbard. These are geographic edges, not the projection's central meridian.
+_SPECIAL_LONGITUDE_BOUNDS = {
+    (31, "V"): (0, 3),
+    (32, "V"): (3, 12),
+    (31, "X"): (0, 9),
+    (33, "X"): (9, 21),
+    (35, "X"): (21, 33),
+    (37, "X"): (33, 42),
+}
 
 
 def in_bounds(x, lower, upper, upper_strict=False):
@@ -389,3 +402,35 @@ def zone_letter_to_central_latitude(zone_letter):
         return 78
     else:
         return -76 + (ZONE_LETTERS.index(zone_letter) * 8)
+
+
+def zone_to_latlon_corners(zone_number, zone_letter):
+    """Return the four geographic corners of a standard UTM grid zone.
+
+    The result is a list of (latitude, longitude) pairs in degrees, clockwise
+    from the northwest corner. The zone letter is a latitude band, not a
+    hemisphere. Grid zones 32X, 34X and 36X do not exist.
+    """
+    if isinstance(zone_number, bool) or not isinstance(zone_number, Integral):
+        raise OutOfRangeError("zone number must be an integer")
+    if (
+        not isinstance(zone_letter, str)
+        or len(zone_letter) != 1
+        or not zone_letter.isascii()
+    ):
+        raise OutOfRangeError("zone letter must be a single ASCII letter")
+
+    # Do the arithmetic in Python integers even for narrow NumPy scalars.
+    zone_number = int(zone_number)
+    zone_letter = zone_letter.upper()
+    longitude = zone_number_to_central_longitude(zone_number)
+    latitude = zone_letter_to_central_latitude(zone_letter)
+    if zone_letter == "X" and zone_number in (32, 34, 36):
+        raise OutOfRangeError(f"grid zone {zone_number}X does not exist")
+
+    half_height = 6 if zone_letter == "X" else 4
+    south, north = latitude - half_height, latitude + half_height
+    west, east = _SPECIAL_LONGITUDE_BOUNDS.get(
+        (zone_number, zone_letter), (longitude - 3, longitude + 3)
+    )
+    return [(north, west), (north, east), (south, east), (south, west)]

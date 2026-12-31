@@ -72,6 +72,23 @@ The UTM coordinate system is explained on
 `this <https://en.wikipedia.org/wiki/Universal_Transverse_Mercator_coordinate_system>`_
 Wikipedia page.
 
+UTM grid zone corners
+^^^^^^^^^^^^^^^^^^^^^
+
+Use a zone number and a latitude band letter to get four
+``(latitude, longitude)`` pairs in degrees, clockwise from the northwest
+corner. For example, zone 32V is wider than usual in southwestern Norway:
+
+.. code-block:: python
+
+  >>> utm.zone_to_latlon_corners(32, 'V')
+  [(64, 3), (64, 12), (56, 12), (56, 3)]
+
+The corners describe geographic boundaries. Adjacent zones share edges,
+so a corner need not map back to the same zone. Zone 60 ends at +180 degrees.
+The special widths in Norway and Svalbard are included. Nonexistent zones
+32X, 34X and 36X raise ``utm.OutOfRangeError``.
+
 Speed
 -----
 
