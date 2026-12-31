@@ -9,5 +9,6 @@ from utm.conversion import (
     to_latlon,
     zone_letter_to_central_latitude,
     zone_number_to_central_longitude,
+    zone_to_latlon_corners,
 )
 from utm.error import OutOfRangeError
